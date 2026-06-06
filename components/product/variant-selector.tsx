@@ -3,7 +3,10 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
+import { useCart } from "@/components/cart/cart-provider";
+import { siteConfig } from "@/lib/config/site";
 import { cn } from "@/lib/utils/cn";
+import { whatsappInquiryLink } from "@/lib/whatsapp";
 import type { Product, ProductVariant } from "@/types/catalog";
 
 function findVariant(
@@ -21,6 +24,7 @@ function isRealOption(option: { name: string; values: string[] }): boolean {
 }
 
 export function VariantSelector({ product }: { product: Product }) {
+  const { addItem, isPending } = useCart();
   const firstVariant = product.variants[0];
 
   const [selected, setSelected] = useState<Record<string, string>>(() => {
@@ -40,6 +44,12 @@ export function VariantSelector({ product }: { product: Product }) {
   const compareAt = activeVariant?.compareAtPrice ?? product.compareAtPrice;
   const available = activeVariant?.availableForSale ?? product.availableForSale;
 
+  const waLink = whatsappInquiryLink({
+    productTitle: product.title,
+    productUrl: `${siteConfig.url}/products/${product.handle}`,
+    variantTitle: activeVariant?.title,
+  });
+
   return (
     <div className="space-y-6">
       <Price className="text-xl" price={price} compareAt={compareAt} />
@@ -55,7 +65,7 @@ export function VariantSelector({ product }: { product: Product }) {
                   key={value}
                   type="button"
                   onClick={() => setSelected((current) => ({ ...current, [option.name]: value }))}
-                  aria-pressed={isSelected}
+                  aria-pressed={isSelected ? "true" : "false"}
                   className={cn(
                     "rounded-full border px-4 py-2 text-sm transition-colors",
                     isSelected
@@ -71,11 +81,29 @@ export function VariantSelector({ product }: { product: Product }) {
         </div>
       ))}
 
-      <div>
-        <Button type="button" size="lg" disabled className="w-full sm:w-auto">
-          {available ? "Add to cart" : "Sold out"}
+      <div className="space-y-3">
+        <Button
+          type="button"
+          size="lg"
+          disabled={!available || isPending}
+          onClick={() => {
+            if (activeVariant) void addItem(activeVariant.id, 1);
+          }}
+          className="w-full sm:w-auto"
+        >
+          {available ? (isPending ? "Adding…" : "Add to cart") : "Sold out"}
         </Button>
-        <p className="mt-2 text-xs text-ink-soft">Cart &amp; checkout arrive in Phase 2.</p>
+
+        {waLink ? (
+          <a
+            href={waLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-sm font-medium text-maroon hover:underline"
+          >
+            Inquire on WhatsApp
+          </a>
+        ) : null}
       </div>
     </div>
   );
