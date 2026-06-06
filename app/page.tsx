@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { FeaturedProducts } from "@/components/sections/featured-products";
 
 const trustPoints: ReadonlyArray<readonly [string, string]> = [
   ["Handmade in Jamnagar", "Traditional brass & panchdhatu craft"],
@@ -28,7 +29,7 @@ export default function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Button asChild size="lg">
-                <Link href="/collections/all">Shop the collection</Link>
+                <Link href="/collections">Shop the collection</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link href="/about">Our craft</Link>
@@ -37,7 +38,6 @@ export default function HomePage() {
           </div>
 
           <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-cream shadow-sm">
-            {/* Placeholder until product imagery is wired in Phase 1 */}
             <div className="flex h-full w-full items-center justify-center">
               <Image
                 src="/logo.png"
@@ -64,16 +64,27 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* Dark feature band — demonstrates the maroon/ink section direction */}
+      {/* Featured products (degrades gracefully until the store is connected) */}
+      <FeaturedProducts />
+
+      {/* Craft story band */}
       <section className="bg-ink text-ivory">
-        <Container className="py-16 text-center md:py-20">
+        <Container className="py-16 text-center md:py-24">
+          <p className="mb-4 text-sm font-medium uppercase tracking-[0.2em] text-brass-light">
+            The MBW workshop
+          </p>
           <h2 className="mx-auto max-w-2xl text-3xl text-ivory md:text-4xl">
-            Storefront scaffold is live
+            Cast in brass, finished by hand in Jamnagar
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-ivory/70">
-            Phase 0 is complete — design tokens, base layout, and tooling are in place.
-            Catalog, cart, and checkout arrive in the next phases.
+            Every piece carries the marks of the artisan who made it — a quiet kind of
+            craftsmanship meant for daily devotion.
           </p>
+          <div className="mt-8">
+            <Button asChild size="lg" variant="outline" className="border-ivory/30 text-ivory hover:bg-ivory/10">
+              <Link href="/about">Read our story</Link>
+            </Button>
+          </div>
         </Container>
       </section>
     </>

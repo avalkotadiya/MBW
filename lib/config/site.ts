@@ -9,7 +9,7 @@ export type NavItem = {
 const nav: NavItem[] = [
   {
     label: "Shop",
-    href: "/collections/all",
+    href: "/collections",
     children: [
       { label: "Shivlings", href: "/collections/shivling" },
       { label: "Ghanti (Bells)", href: "/collections/ghanti" },

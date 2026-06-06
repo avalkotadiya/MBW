@@ -6,10 +6,12 @@ export function buildMetadata({
   title,
   description,
   path = "/",
+  image,
 }: {
   title: string;
   description?: string;
   path?: string;
+  image?: string;
 }): Metadata {
   const url = new URL(path, siteConfig.url).toString();
   const desc = description ?? siteConfig.description;
@@ -24,6 +26,7 @@ export function buildMetadata({
       url,
       siteName: siteConfig.name,
       type: "website",
+      images: image ? [{ url: image }] : undefined,
     },
   };
 }

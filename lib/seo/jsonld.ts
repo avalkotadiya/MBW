@@ -1,4 +1,6 @@
 import { siteConfig } from "@/lib/config/site";
+import type { BreadcrumbItem } from "@/types";
+import type { Collection, Product } from "@/types/catalog";
 
 /** Organization schema for the site-wide JSON-LD in the root layout. */
 export function organizationJsonLd(): Record<string, unknown> {
@@ -16,5 +18,51 @@ export function organizationJsonLd(): Record<string, unknown> {
       addressCountry: "IN",
     },
     sameAs: [siteConfig.social.instagram].filter(Boolean),
+  };
+}
+
+/** Product schema with AggregateOffer covering the variant price range. */
+export function productJsonLd(product: Product): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    description: product.description,
+    image: product.images.map((image) => image.url),
+    sku: product.variants[0]?.id,
+    brand: { "@type": "Brand", name: product.vendor || siteConfig.name },
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: product.price.currencyCode,
+      lowPrice: product.price.amount,
+      highPrice: product.maxPrice.amount,
+      availability: product.availableForSale
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      url: `${siteConfig.url}/products/${product.handle}`,
+    },
+  };
+}
+
+export function collectionJsonLd(collection: Collection): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: collection.title,
+    description: collection.description,
+    url: `${siteConfig.url}/collections/${collection.handle}`,
+  };
+}
+
+export function breadcrumbJsonLd(items: BreadcrumbItem[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.label,
+      item: `${siteConfig.url}${item.href}`,
+    })),
   };
 }
