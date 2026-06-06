@@ -1,0 +1,14 @@
+# Normalize line endings to LF in the repo for cross-platform consistency.
+* text=auto eol=lf
+
+# Keep Windows PowerShell scripts as CRLF.
+*.ps1 text eol=crlf
+
+# Treat media/binaries as binary.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.mp4 binary
+*.mov binary
