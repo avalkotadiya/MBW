@@ -9,7 +9,7 @@ handcrafted brass & panchdhatu spiritual décor from Jamnagar, Gujarat.
 - **Checkout:** Shopify-hosted (Path A) with Razorpay configured inside Shopify
 - **Hosting:** Vercel
 
-> Build status: **Phase 4 — accounts, wishlist & reviews.** Content & growth next (Phase 5).
+> Build status: **Phase 5 — content & growth.** Internal tools next (Phase 6).
 > See [Roadmap](#roadmap) and [`docs/decisions.md`](docs/decisions.md).
 
 ## Prerequisites
@@ -139,6 +139,17 @@ products/collections/orders. Configure these topics in Shopify Admin → Setting
 3. **Classic customer accounts** enabled (Settings → Customer accounts) for the current
    login flow.
 
+## Content: festivals, Instagram & blog
+
+- **Festival landing pages** are config-driven ([lib/festivals/config.ts](lib/festivals/config.ts)):
+  add a festival pointing at a collection handle and a themed, SEO-tagged page appears at
+  `/festivals/<handle>`. Diwali, Mahashivratri, and Navratri ship by default.
+- **Instagram feed** on the home page is provider-backed ([lib/instagram/](lib/instagram/)) —
+  curated posts by default (with optional product tagging via `productHandle`), with a seam to
+  plug the Instagram Graph API later. It renders nothing until posts are configured.
+- **Blog** reads Shopify articles (Storefront API) at `/blog` and `/blog/[handle]` with
+  `BlogPosting` JSON-LD. Set `SHOPIFY_BLOG_HANDLE` if your blog isn't the default `news`.
+
 ## Deployment (Vercel)
 
 1. Import the repo into Vercel (framework auto-detected as Next.js at the root).
@@ -161,6 +172,6 @@ git-ignored; host the final product video on a CDN for production.
 - **Phase 2 — Cart & search** ✅ — Storefront cart + mini-cart, prepaid offers, search, WhatsApp inquiry
 - **Phase 3 — Checkout** ✅ — Path A handoff + discount reconciliation, revalidation webhook
 - **Phase 4 — Accounts** ✅ — customer auth, wishlist (metafield + guest), reviews (Shopify metaobjects)
-- **Phase 5 — Content** — festival landing pages, Instagram, blog
+- **Phase 5 — Content** ✅ — festival landing pages, Instagram feed, blog with schema
 - **Phase 6 — Internal tools** — AI description generator, CSV → Admin importer
 - **Phase 7 — Hardening** — performance, a11y, analytics, runbook

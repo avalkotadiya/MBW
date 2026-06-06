@@ -2,6 +2,18 @@
 
 A lightweight log of the choices that shape this project. Newest first.
 
+## ADR-0010 — Content: config-driven festivals, provider-backed Instagram, Shopify blog
+
+**Status:** accepted (Phase 5)
+
+Festival landing pages are **config-driven** (`lib/festivals/config.ts`) rather than metaobjects
+— zero Shopify setup, fully type-safe, and each festival reuses an existing collection's products
+behind the catalog read path. The Instagram feed sits behind a single `getInstagramPosts()` seam
+(curated config now, Graph API later) and renders nothing until posts exist, so it never blocks a
+build. The blog reuses the typed Storefront read path (`articles`) with `BlogPosting` JSON-LD; the
+blog handle is configurable (`SHOPIFY_BLOG_HANDLE`, default `news`). All three degrade gracefully
+without credentials.
+
 ## ADR-0009 — Accounts (classic Storefront), wishlist (metafield + guest), reviews (metaobjects)
 
 **Status:** accepted (Phase 4)
