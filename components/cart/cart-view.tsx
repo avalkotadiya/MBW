@@ -30,7 +30,7 @@ export function CartView() {
             ))}
           </div>
           <aside className="h-fit rounded-card border border-cream bg-ivory-100 p-6">
-            <CartSummary />
+            <CartSummary showCoupon />
           </aside>
         </div>
       )}

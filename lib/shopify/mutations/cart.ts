@@ -53,3 +53,17 @@ export const CART_LINES_REMOVE = `#graphql
     }
   }
 `;
+
+export const CART_DISCOUNT_CODES_UPDATE = `#graphql
+  mutation CartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]!) {
+    cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {
+      cart {
+        ...Cart
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;

@@ -24,12 +24,18 @@ export type CartCost = {
   totalTax: Money | null;
 };
 
+export type CartDiscountCode = {
+  code: string;
+  applicable: boolean;
+};
+
 export type Cart = {
   id: string;
   checkoutUrl: string;
   totalQuantity: number;
   cost: CartCost;
   lines: CartLine[];
+  discountCodes: CartDiscountCode[];
 };
 
 export type CartActionResult = { cart: Cart | null; error?: string };

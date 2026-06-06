@@ -3,6 +3,7 @@ import { storefront } from "@/lib/shopify/client";
 import { CART_FRAGMENT } from "@/lib/shopify/fragments/cart";
 import {
   CART_CREATE,
+  CART_DISCOUNT_CODES_UPDATE,
   CART_LINES_ADD,
   CART_LINES_REMOVE,
   CART_LINES_UPDATE,
@@ -11,6 +12,7 @@ import { GET_CART } from "@/lib/shopify/queries/cart";
 import { mapCart } from "@/lib/shopify/mappers";
 import type {
   CartCreateMutation,
+  CartDiscountCodesUpdateMutation,
   CartFragment,
   CartLinesAddMutation,
   CartLinesRemoveMutation,
@@ -82,4 +84,15 @@ export async function removeCartLines(cartId: string, lineIds: string[]): Promis
     lineIds,
   });
   return unwrapCart(data.cartLinesRemove);
+}
+
+export async function updateCartDiscountCodes(
+  cartId: string,
+  discountCodes: string[],
+): Promise<Cart> {
+  const data = await storefront<CartDiscountCodesUpdateMutation>(
+    CART_DISCOUNT_CODES_UPDATE + CART_FRAGMENT,
+    { cartId, discountCodes },
+  );
+  return unwrapCart(data.cartDiscountCodesUpdate);
 }

@@ -1,13 +1,17 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import {
   CART_COOKIE,
   addCartLines,
   createCart,
+  getCart,
   removeCartLines,
+  updateCartDiscountCodes,
   updateCartLines,
 } from "@/lib/shopify/cart";
+import { getPaymentProvider } from "@/lib/payments";
 import type { CartActionResult } from "@/types/cart";
 
 const COOKIE_OPTIONS = {
@@ -72,4 +76,30 @@ export async function removeItemAction(lineId: string): Promise<CartActionResult
   } catch (error) {
     return { cart: null, error: errorMessage(error) };
   }
+}
+
+/** Replaces the cart's discount codes with the given list (Shopify recomputes
+ * totals, so the cart shows real, checkout-accurate numbers). */
+export async function updateDiscountCodesAction(codes: string[]): Promise<CartActionResult> {
+  try {
+    const store = await cookies();
+    const cartId = store.get(CART_COOKIE)?.value;
+    if (!cartId) return { cart: null };
+    return { cart: await updateCartDiscountCodes(cartId, codes) };
+  } catch (error) {
+    return { cart: null, error: errorMessage(error) };
+  }
+}
+
+/** Path A checkout: hand off to Shopify's hosted checkout via the payment
+ * provider abstraction. Any applied discount codes travel with the cart. */
+export async function checkoutAction(): Promise<void> {
+  const cart = await getCart();
+  if (!cart || cart.lines.length === 0) redirect("/cart");
+
+  const handoff = await getPaymentProvider().createCheckout({
+    cartId: cart.id,
+    checkoutUrl: cart.checkoutUrl,
+  });
+  redirect(handoff.url);
 }

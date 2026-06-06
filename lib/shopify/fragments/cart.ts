@@ -3,6 +3,10 @@ export const CART_FRAGMENT = `#graphql
     id
     checkoutUrl
     totalQuantity
+    discountCodes {
+      applicable
+      code
+    }
     cost {
       subtotalAmount {
         amount

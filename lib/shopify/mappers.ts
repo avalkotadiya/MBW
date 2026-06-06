@@ -161,5 +161,6 @@ export function mapCart(cart: CartFragment): Cart {
       totalTax: cart.cost.totalTaxAmount ? mapMoney(cart.cost.totalTaxAmount) : null,
     },
     lines: cart.lines.nodes.map(mapCartLine),
+    discountCodes: cart.discountCodes.map((d) => ({ code: d.code, applicable: d.applicable })),
   };
 }

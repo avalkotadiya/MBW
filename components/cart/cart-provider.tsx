@@ -1,7 +1,12 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { addItemAction, removeItemAction, updateItemAction } from "@/lib/cart/actions";
+import {
+  addItemAction,
+  removeItemAction,
+  updateDiscountCodesAction,
+  updateItemAction,
+} from "@/lib/cart/actions";
 import type { Cart, CartActionResult } from "@/types/cart";
 
 type CartContextValue = {
@@ -13,6 +18,8 @@ type CartContextValue = {
   addItem: (variantId: string, quantity?: number) => Promise<void>;
   updateItem: (lineId: string, quantity: number) => Promise<void>;
   removeItem: (lineId: string) => Promise<void>;
+  applyDiscount: (code: string) => Promise<void>;
+  removeDiscount: (code: string) => Promise<void>;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -47,6 +54,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const appliedCodes = () => (cart?.discountCodes ?? []).map((discount) => discount.code);
+
   const value: CartContextValue = {
     cart,
     isOpen,
@@ -62,6 +71,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     },
     removeItem: async (lineId) => {
       await run(() => removeItemAction(lineId));
+    },
+    applyDiscount: async (code) => {
+      const next = Array.from(new Set([...appliedCodes(), code]));
+      await run(() => updateDiscountCodesAction(next));
+    },
+    removeDiscount: async (code) => {
+      const next = appliedCodes().filter((existing) => existing !== code);
+      await run(() => updateDiscountCodesAction(next));
     },
   };
 
