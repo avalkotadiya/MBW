@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * MBW design tokens — "Ivory & Saffron"
+ * Light-first, premium, spiritual. Brass photography glows on ivory; deep
+ * maroon/ink sections add drama for heroes and festival landing pages.
+ *
+ * Tokens defined in @theme become Tailwind utilities automatically, e.g.
+ * --color-brass -> `bg-brass` / `text-brass`, --font-display -> `font-display`.
+ */
+@theme {
+  /* Brand palette */
+  --color-ivory: #fbf7f0;
+  --color-ivory-50: #fffdf9;
+  --color-ivory-100: #f7f0e4;
+  --color-cream: #efe6d6;
+  --color-ink: #1a1714;
+  --color-ink-soft: #514a40;
+  --color-brass: #c49a3f;
+  --color-brass-dark: #a07d2c;
+  --color-brass-light: #e0c074;
+  --color-maroon: #6e1423;
+  --color-maroon-dark: #54101b;
+
+  /* Semantic aliases */
+  --color-background: var(--color-ivory);
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--color-maroon);
+  --color-accent: var(--color-brass);
+
+  /* Typography — wired to next/font in app/layout.tsx */
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-card: 0.75rem;
+}
+
+:root {
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Visible focus for keyboard users (accessibility) */
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 2px;
+  }
+}
