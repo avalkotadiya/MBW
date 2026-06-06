@@ -12,12 +12,11 @@ export type OfferRule =
 /**
  * Prepaid (pay-online) incentive shown in the cart. It is display-only here and
  * is reconciled to a real Shopify discount at checkout (Phase 3). Edit freely —
- * swap to a percentage rule, change the threshold, etc.
+ * change to a flat amount, add a threshold/cap, etc.
  */
 export const PREPAID_OFFER: OfferRule = {
-  id: "prepaid-flat-100",
-  kind: "flat",
-  label: "₹100 off on prepaid orders",
-  amountOff: 100,
-  minSubtotal: 500,
+  id: "prepaid-5pct",
+  kind: "percent",
+  label: "5% off on prepaid orders",
+  percentOff: 5,
 };
