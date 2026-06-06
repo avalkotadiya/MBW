@@ -1,4 +1,5 @@
 import type {
+  CartFragment,
   GetCollectionProductsQuery,
   GetCollectionsQuery,
   ProductCardFragment,
@@ -13,6 +14,7 @@ import type {
   ProductSummary,
   ProductVariant,
 } from "@/types/catalog";
+import type { Cart, CartLine } from "@/types/cart";
 
 // Shopify custom scalars (Decimal, URL, HTML, DateTime) are typed as `unknown`
 // by codegen, so coerce them at the boundary.
@@ -124,5 +126,40 @@ export function mapCollection(node: CollectionDetailNode): Collection {
     image: mapImage(node.image),
     seo: { title: node.seo.title ?? null, description: node.seo.description ?? null },
     products: node.products.nodes.map(mapProductSummary),
+  };
+}
+
+type CartLineNode = CartFragment["lines"]["nodes"][number];
+
+function mapCartLine(line: CartLineNode): CartLine {
+  const merchandise = line.merchandise;
+  return {
+    id: line.id,
+    quantity: line.quantity,
+    lineTotal: mapMoney(line.cost.totalAmount),
+    merchandise: {
+      variantId: merchandise.id,
+      variantTitle: merchandise.title,
+      availableForSale: merchandise.availableForSale,
+      selectedOptions: merchandise.selectedOptions.map((o) => ({ name: o.name, value: o.value })),
+      unitPrice: mapMoney(merchandise.price),
+      image: mapImage(merchandise.image) ?? mapImage(merchandise.product.featuredImage),
+      productHandle: merchandise.product.handle,
+      productTitle: merchandise.product.title,
+    },
+  };
+}
+
+export function mapCart(cart: CartFragment): Cart {
+  return {
+    id: cart.id,
+    checkoutUrl: String(cart.checkoutUrl),
+    totalQuantity: cart.totalQuantity,
+    cost: {
+      subtotal: mapMoney(cart.cost.subtotalAmount),
+      total: mapMoney(cart.cost.totalAmount),
+      totalTax: cart.cost.totalTaxAmount ? mapMoney(cart.cost.totalTaxAmount) : null,
+    },
+    lines: cart.lines.nodes.map(mapCartLine),
   };
 }
