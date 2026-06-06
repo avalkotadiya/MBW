@@ -28,6 +28,14 @@ export type CartFragment = (
     )> } }
 );
 
+export type CustomerDetailFragment = (
+  Pick<StorefrontTypes.Customer, 'id' | 'firstName' | 'lastName' | 'email' | 'phone'>
+  & { orders: { nodes: Array<(
+      Pick<StorefrontTypes.Order, 'id' | 'name' | 'processedAt' | 'financialStatus' | 'fulfillmentStatus'>
+      & { totalPrice: Pick<StorefrontTypes.MoneyV2, 'amount' | 'currencyCode'> }
+    )> } }
+);
+
 export type ProductCardFragment = (
   Pick<StorefrontTypes.Product, 'id' | 'handle' | 'title' | 'availableForSale'>
   & { featuredImage?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Image, 'url' | 'altText' | 'width' | 'height'>>, priceRange: { minVariantPrice: Pick<StorefrontTypes.MoneyV2, 'amount' | 'currencyCode'> }, compareAtPriceRange: { minVariantPrice: Pick<StorefrontTypes.MoneyV2, 'amount' | 'currencyCode'> } }
@@ -195,6 +203,30 @@ export type CartDiscountCodesUpdateMutation = { cartDiscountCodesUpdate?: Storef
         )> } }
     )>, userErrors: Array<Pick<StorefrontTypes.CartUserError, 'field' | 'message'>> }> };
 
+export type CustomerAccessTokenCreateMutationVariables = StorefrontTypes.Exact<{
+  input: StorefrontTypes.CustomerAccessTokenCreateInput;
+}>;
+
+
+export type CustomerAccessTokenCreateMutation = { customerAccessTokenCreate?: StorefrontTypes.Maybe<{ customerAccessToken?: StorefrontTypes.Maybe<Pick<StorefrontTypes.CustomerAccessToken, 'accessToken' | 'expiresAt'>>, customerUserErrors: Array<Pick<StorefrontTypes.CustomerUserError, 'code' | 'field' | 'message'>> }> };
+
+export type CustomerCreateMutationVariables = StorefrontTypes.Exact<{
+  input: StorefrontTypes.CustomerCreateInput;
+}>;
+
+
+export type CustomerCreateMutation = { customerCreate?: StorefrontTypes.Maybe<{ customer?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Customer, 'id' | 'email'>>, customerUserErrors: Array<Pick<StorefrontTypes.CustomerUserError, 'code' | 'field' | 'message'>> }> };
+
+export type CustomerAccessTokenDeleteMutationVariables = StorefrontTypes.Exact<{
+  customerAccessToken: StorefrontTypes.Scalars['String']['input'];
+}>;
+
+
+export type CustomerAccessTokenDeleteMutation = { customerAccessTokenDelete?: StorefrontTypes.Maybe<(
+    Pick<StorefrontTypes.CustomerAccessTokenDeletePayload, 'deletedAccessToken'>
+    & { userErrors: Array<Pick<StorefrontTypes.UserError, 'field' | 'message'>> }
+  )> };
+
 export type GetCartQueryVariables = StorefrontTypes.Exact<{
   cartId: StorefrontTypes.Scalars['ID']['input'];
 }>;
@@ -256,6 +288,19 @@ export type GetAllCollectionHandlesQueryVariables = StorefrontTypes.Exact<{
 
 export type GetAllCollectionHandlesQuery = { collections: { nodes: Array<Pick<StorefrontTypes.Collection, 'handle' | 'updatedAt'>> } };
 
+export type GetCustomerQueryVariables = StorefrontTypes.Exact<{
+  token: StorefrontTypes.Scalars['String']['input'];
+}>;
+
+
+export type GetCustomerQuery = { customer?: StorefrontTypes.Maybe<(
+    Pick<StorefrontTypes.Customer, 'id' | 'firstName' | 'lastName' | 'email' | 'phone'>
+    & { orders: { nodes: Array<(
+        Pick<StorefrontTypes.Order, 'id' | 'name' | 'processedAt' | 'financialStatus' | 'fulfillmentStatus'>
+        & { totalPrice: Pick<StorefrontTypes.MoneyV2, 'amount' | 'currencyCode'> }
+      )> } }
+  )> };
+
 export type GetProductByHandleQueryVariables = StorefrontTypes.Exact<{
   handle: StorefrontTypes.Scalars['String']['input'];
 }>;
@@ -286,6 +331,16 @@ export type GetAllProductHandlesQueryVariables = StorefrontTypes.Exact<{
 
 export type GetAllProductHandlesQuery = { products: { nodes: Array<Pick<StorefrontTypes.Product, 'handle' | 'updatedAt'>> } };
 
+export type GetProductReviewsQueryVariables = StorefrontTypes.Exact<{
+  first: StorefrontTypes.Scalars['Int']['input'];
+}>;
+
+
+export type GetProductReviewsQuery = { metaobjects: { nodes: Array<(
+      Pick<StorefrontTypes.Metaobject, 'id'>
+      & { fields: Array<Pick<StorefrontTypes.MetaobjectField, 'key' | 'value'>> }
+    )> } };
+
 export type SearchProductsQueryVariables = StorefrontTypes.Exact<{
   query: StorefrontTypes.Scalars['String']['input'];
   first: StorefrontTypes.Scalars['Int']['input'];
@@ -302,9 +357,11 @@ interface GeneratedQueryTypes {
   "#graphql\n  query GetCollections($first: Int!) {\n    collections(first: $first, sortKey: TITLE) {\n      nodes {\n        id\n        handle\n        title\n        description\n        image {\n          url\n          altText\n          width\n          height\n        }\n      }\n    }\n  }\n": {return: GetCollectionsQuery, variables: GetCollectionsQueryVariables},
   "#graphql\n  query GetCollectionProducts($handle: String!, $first: Int!) {\n    collection(handle: $handle) {\n      id\n      handle\n      title\n      description\n      descriptionHtml\n      image {\n        url\n        altText\n        width\n        height\n      }\n      seo {\n        title\n        description\n      }\n      products(first: $first) {\n        nodes {\n          ...ProductCard\n        }\n      }\n    }\n  }\n": {return: GetCollectionProductsQuery, variables: GetCollectionProductsQueryVariables},
   "#graphql\n  query GetAllCollectionHandles($first: Int!) {\n    collections(first: $first) {\n      nodes {\n        handle\n        updatedAt\n      }\n    }\n  }\n": {return: GetAllCollectionHandlesQuery, variables: GetAllCollectionHandlesQueryVariables},
+  "#graphql\n  query GetCustomer($token: String!) {\n    customer(customerAccessToken: $token) {\n      ...CustomerDetail\n    }\n  }\n": {return: GetCustomerQuery, variables: GetCustomerQueryVariables},
   "#graphql\n  query GetProductByHandle($handle: String!) {\n    product(handle: $handle) {\n      ...ProductDetail\n    }\n  }\n": {return: GetProductByHandleQuery, variables: GetProductByHandleQueryVariables},
   "#graphql\n  query GetFeaturedProducts($first: Int!) {\n    products(first: $first, sortKey: BEST_SELLING) {\n      nodes {\n        ...ProductCard\n      }\n    }\n  }\n": {return: GetFeaturedProductsQuery, variables: GetFeaturedProductsQueryVariables},
   "#graphql\n  query GetAllProductHandles($first: Int!) {\n    products(first: $first) {\n      nodes {\n        handle\n        updatedAt\n      }\n    }\n  }\n": {return: GetAllProductHandlesQuery, variables: GetAllProductHandlesQueryVariables},
+  "#graphql\n  query GetProductReviews($first: Int!) {\n    metaobjects(type: \"product_review\", first: $first) {\n      nodes {\n        id\n        fields {\n          key\n          value\n        }\n      }\n    }\n  }\n": {return: GetProductReviewsQuery, variables: GetProductReviewsQueryVariables},
   "#graphql\n  query SearchProducts($query: String!, $first: Int!) {\n    products(first: $first, query: $query, sortKey: RELEVANCE) {\n      nodes {\n        ...ProductCard\n      }\n    }\n  }\n": {return: SearchProductsQuery, variables: SearchProductsQueryVariables},
 }
 
@@ -314,6 +371,9 @@ interface GeneratedMutationTypes {
   "#graphql\n  mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {\n    cartLinesUpdate(cartId: $cartId, lines: $lines) {\n      cart {\n        ...Cart\n      }\n      userErrors {\n        field\n        message\n      }\n    }\n  }\n": {return: CartLinesUpdateMutation, variables: CartLinesUpdateMutationVariables},
   "#graphql\n  mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {\n    cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {\n      cart {\n        ...Cart\n      }\n      userErrors {\n        field\n        message\n      }\n    }\n  }\n": {return: CartLinesRemoveMutation, variables: CartLinesRemoveMutationVariables},
   "#graphql\n  mutation CartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]!) {\n    cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {\n      cart {\n        ...Cart\n      }\n      userErrors {\n        field\n        message\n      }\n    }\n  }\n": {return: CartDiscountCodesUpdateMutation, variables: CartDiscountCodesUpdateMutationVariables},
+  "#graphql\n  mutation CustomerAccessTokenCreate($input: CustomerAccessTokenCreateInput!) {\n    customerAccessTokenCreate(input: $input) {\n      customerAccessToken {\n        accessToken\n        expiresAt\n      }\n      customerUserErrors {\n        code\n        field\n        message\n      }\n    }\n  }\n": {return: CustomerAccessTokenCreateMutation, variables: CustomerAccessTokenCreateMutationVariables},
+  "#graphql\n  mutation CustomerCreate($input: CustomerCreateInput!) {\n    customerCreate(input: $input) {\n      customer {\n        id\n        email\n      }\n      customerUserErrors {\n        code\n        field\n        message\n      }\n    }\n  }\n": {return: CustomerCreateMutation, variables: CustomerCreateMutationVariables},
+  "#graphql\n  mutation CustomerAccessTokenDelete($customerAccessToken: String!) {\n    customerAccessTokenDelete(customerAccessToken: $customerAccessToken) {\n      deletedAccessToken\n      userErrors {\n        field\n        message\n      }\n    }\n  }\n": {return: CustomerAccessTokenDeleteMutation, variables: CustomerAccessTokenDeleteMutationVariables},
 }
 declare module '@shopify/storefront-api-client' {
   type InputMaybe<T> = StorefrontTypes.InputMaybe<T>;

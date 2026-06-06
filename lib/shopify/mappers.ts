@@ -1,10 +1,12 @@
 import type {
   CartFragment,
+  CustomerDetailFragment,
   GetCollectionProductsQuery,
   GetCollectionsQuery,
   ProductCardFragment,
   ProductDetailFragment,
 } from "@/types/storefront.generated";
+import type { Customer } from "@/types/customer";
 import type {
   CatalogImage,
   Collection,
@@ -162,5 +164,23 @@ export function mapCart(cart: CartFragment): Cart {
     },
     lines: cart.lines.nodes.map(mapCartLine),
     discountCodes: cart.discountCodes.map((d) => ({ code: d.code, applicable: d.applicable })),
+  };
+}
+
+export function mapCustomer(node: CustomerDetailFragment): Customer {
+  return {
+    id: node.id,
+    firstName: node.firstName ?? null,
+    lastName: node.lastName ?? null,
+    email: node.email ?? null,
+    phone: node.phone ?? null,
+    orders: node.orders.nodes.map((order) => ({
+      id: order.id,
+      name: order.name,
+      processedAt: String(order.processedAt),
+      financialStatus: order.financialStatus ? String(order.financialStatus) : null,
+      fulfillmentStatus: String(order.fulfillmentStatus),
+      total: { amount: String(order.totalPrice.amount), currencyCode: order.totalPrice.currencyCode },
+    })),
   };
 }
