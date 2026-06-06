@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/cart/cart-provider";
 import { CartLineItem } from "@/components/cart/cart-line-item";
@@ -8,6 +9,20 @@ import { Button } from "@/components/ui/button";
 
 export function MiniCart() {
   const { cart, isOpen, closeCart } = useCart();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeCart();
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [isOpen, closeCart]);
+
   if (!isOpen) return null;
 
   const lines = cart?.lines ?? [];
