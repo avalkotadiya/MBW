@@ -9,7 +9,7 @@ handcrafted brass & panchdhatu spiritual décor from Jamnagar, Gujarat.
 - **Checkout:** Shopify-hosted (Path A) with Razorpay configured inside Shopify
 - **Hosting:** Vercel
 
-> Build status: **Phase 5 — content & growth.** Internal tools next (Phase 6).
+> Build status: **Phase 6 — admin tools (no AI).** Final hardening next (Phase 7).
 > See [Roadmap](#roadmap) and [`docs/decisions.md`](docs/decisions.md).
 
 ## Prerequisites
@@ -150,6 +150,21 @@ products/collections/orders. Configure these topics in Shopify Admin → Setting
 - **Blog** reads Shopify articles (Storefront API) at `/blog` and `/blog/[handle]` with
   `BlogPosting` JSON-LD. Set `SHOPIFY_BLOG_HANDLE` if your blog isn't the default `news`.
 
+## Admin dashboard
+
+A custom, **password-gated** product-management dashboard at `/admin` (separate from Shopify
+Admin — it complements it via the Admin API). Set `ADMIN_ACCESS_PASSWORD`, then sign in at
+`/admin/login`; root middleware protects every `/admin` route.
+
+- **Products** (`/admin/products`): search, status filter, inventory/price/status columns, paging.
+- **Editor** (`/admin/products/[id]`): edit details, status, tags; per-variant price; add/remove images.
+- **Create** (`/admin/products/new`).
+- **Bulk import** (`/admin/import`): paste CSV → dry-run preview → import. Or use the CLI:
+  `node --env-file=.env.local scripts/import-products.mjs products.csv --dry-run`.
+
+Admin writes use the Shopify Admin API (`SHOPIFY_ADMIN_API_ACCESS_TOKEN`, scopes
+`read_products, write_products`). **This project uses no AI services.**
+
 ## Deployment (Vercel)
 
 1. Import the repo into Vercel (framework auto-detected as Next.js at the root).
@@ -173,5 +188,5 @@ git-ignored; host the final product video on a CDN for production.
 - **Phase 3 — Checkout** ✅ — Path A handoff + discount reconciliation, revalidation webhook
 - **Phase 4 — Accounts** ✅ — customer auth, wishlist (metafield + guest), reviews (Shopify metaobjects)
 - **Phase 5 — Content** ✅ — festival landing pages, Instagram feed, blog with schema
-- **Phase 6 — Internal tools** — AI description generator, CSV → Admin importer
+- **Phase 6 — Internal tools** ✅ — admin product-management dashboard + CSV → Admin importer (no AI)
 - **Phase 7 — Hardening** — performance, a11y, analytics, runbook

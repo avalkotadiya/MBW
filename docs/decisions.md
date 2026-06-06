@@ -2,6 +2,23 @@
 
 A lightweight log of the choices that shape this project. Newest first.
 
+## ADR-0011 — No AI; custom admin product-management dashboard
+
+**Status:** accepted (Phase 6)
+
+The project uses **no AI services** — the previously planned AI product-description generator
+and all Anthropic configuration were removed at the client's request.
+
+Phase 6 instead delivers a custom, password-gated admin dashboard at `/admin`. This is a
+deliberate change from the original "native Shopify Admin only" stance (ADR-0002 era): the
+dashboard **complements** Shopify Admin via the Admin API rather than replacing it. Root
+middleware gates `/admin` using an httpOnly cookie derived (SHA-256) from
+`ADMIN_ACCESS_PASSWORD`. Storefront chrome is hidden on `/admin` via a client `SiteChrome`
+wrapper, which avoided moving every route into a group and keeps catalog pages static. Admin
+product reads/writes go through a minimal **hand-typed** Admin API client (`lib/shopify/admin.ts`),
+kept separate from the codegen-typed Storefront client. The CSV importer shares a parse/plan
+core between the dashboard (dry-run → apply) and a standalone Node script (`--dry-run`).
+
 ## ADR-0010 — Content: config-driven festivals, provider-backed Instagram, Shopify blog
 
 **Status:** accepted (Phase 5)
@@ -80,7 +97,7 @@ call time and typed via the generated operation types.
 Generated Shopify types are mapped into clean domain types (`types/catalog.ts`) in
 `lib/shopify/mappers.ts`, so the UI never touches raw API shapes or Shopify's `unknown`
 custom scalars (Decimal/HTML/DateTime are coerced at the boundary). Zod is reserved for
-genuinely untrusted input (form / route-handler / webhook / AI payloads in later phases)
+genuinely untrusted input (form / route-handler / webhook payloads in later phases)
 rather than double-validating trusted, codegen-typed Shopify responses. Caching is
 per-route ISR (`export const revalidate`); on-demand revalidation arrives in Phase 3.
 
