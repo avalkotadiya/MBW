@@ -2,6 +2,21 @@
 
 A lightweight log of the choices that shape this project. Newest first.
 
+## ADR-0007 — Cart: Storefront Cart API via server actions + client-hydrated provider
+
+**Status:** accepted (Phase 2)
+
+Cart state lives in Shopify (Storefront Cart API); the cart id is stored in an httpOnly
+cookie. Mutations run through server actions (`lib/cart/actions.ts`), and a client
+`CartProvider` hydrates from `/api/cart` on mount and updates from action results. This keeps
+catalog pages statically rendered (no `cookies()` in the render path) while the cart stays
+interactive. Checkout uses the cart's `checkoutUrl` (Path A).
+
+The prepaid/COD offer (`lib/offers/`) is **display-only** in the cart and is reconciled to a
+real Shopify discount at checkout (Phase 3) — the storefront never invents prices the hosted
+checkout won't honour. Search sits behind a `SearchProvider` interface (`lib/search/`) so
+Algolia/Meilisearch can replace Shopify search without UI changes.
+
 ## ADR-0006 — Catalog data: official Storefront client + codegen, with a mapper layer
 
 **Status:** accepted (Phase 1)

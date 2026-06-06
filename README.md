@@ -9,8 +9,8 @@ handcrafted brass & panchdhatu spiritual décor from Jamnagar, Gujarat.
 - **Checkout:** Shopify-hosted (Path A) with Razorpay configured inside Shopify
 - **Hosting:** Vercel
 
-> Build status: **Phase 1 — catalog.** Cart, search, and checkout arrive in later
-> phases. See [Roadmap](#roadmap) and [`docs/decisions.md`](docs/decisions.md).
+> Build status: **Phase 2 — cart & search.** Checkout arrives in Phase 3.
+> See [Roadmap](#roadmap) and [`docs/decisions.md`](docs/decisions.md).
 
 ## Prerequisites
 
@@ -89,6 +89,19 @@ needed for codegen**. Responses are mapped into clean domain types
 Catalog pages use route-level ISR (`export const revalidate`) and degrade
 gracefully before the store is connected.
 
+## Cart, offers & search
+
+The cart uses the Storefront Cart API. The cart id is kept in an httpOnly cookie;
+mutations run through server actions ([`lib/cart/actions.ts`](lib/cart/actions.ts)) and a
+client [`CartProvider`](components/cart/cart-provider.tsx) hydrates from `/api/cart` (so
+catalog pages stay static). Checkout hands off to the cart's `checkoutUrl` (Path A).
+
+The prepaid/COD incentive ([`lib/offers/`](lib/offers/)) is a configurable, unit-tested,
+display-only rule reconciled to a real Shopify discount at checkout (Phase 3). Search sits
+behind a [`SearchProvider`](lib/search/) interface so Algolia/Meilisearch can drop in later.
+WhatsApp inquiry deep links are built in [`lib/whatsapp.ts`](lib/whatsapp.ts) (needs
+`NEXT_PUBLIC_WHATSAPP_PHONE`).
+
 ## Deployment (Vercel)
 
 1. Import the repo into Vercel (framework auto-detected as Next.js at the root).
@@ -108,7 +121,7 @@ git-ignored; host the final product video on a CDN for production.
 
 - **Phase 0 — Scaffold** ✅ — tooling, design tokens, base layout, CI
 - **Phase 1 — Catalog** ✅ — typed Storefront client + codegen, home/collection/PDP, SEO + JSON-LD, sitemap
-- **Phase 2 — Cart & search** — Storefront cart, offers, search, WhatsApp inquiry
+- **Phase 2 — Cart & search** ✅ — Storefront cart + mini-cart, prepaid offers, search, WhatsApp inquiry
 - **Phase 3 — Checkout** — Path A handoff + discount reconciliation, revalidation webhook
 - **Phase 4 — Accounts** — customer auth, wishlist, reviews (Shopify metaobjects)
 - **Phase 5 — Content** — festival landing pages, Instagram, blog
