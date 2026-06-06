@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { MegaNav } from "@/components/layout/mega-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { CartButton } from "@/components/cart/cart-button";
 import { siteConfig } from "@/lib/config/site";
 
 export function Header() {
@@ -39,9 +40,7 @@ export function Header() {
           <IconLink href="/account" label="Account">
             <path d="M20 21a8 8 0 1 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
           </IconLink>
-          <IconLink href="/cart" label="Cart">
-            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 1 1-8 0" />
-          </IconLink>
+          <CartButton />
         </nav>
       </Container>
     </header>
