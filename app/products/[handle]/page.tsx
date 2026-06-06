@@ -4,12 +4,16 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Container } from "@/components/ui/container";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { VariantSelector } from "@/components/product/variant-selector";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getAllProductHandles, getProduct } from "@/lib/shopify";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/jsonld";
+import { ReviewsSection } from "@/components/reviews/reviews-section";
+import { aggregateReviews, getProductReviews } from "@/lib/reviews/shopify";
 import { isShopifyConfigured } from "@/lib/utils/env";
 import type { BreadcrumbItem } from "@/types";
+import type { Review } from "@/types/review";
 
 export const revalidate = 3600;
 
@@ -42,6 +46,12 @@ export default async function ProductPage({ params }: Params) {
   const product = await getProduct(handle);
   if (!product) notFound();
 
+  let reviews: Review[] = [];
+  if (isShopifyConfigured()) {
+    reviews = await getProductReviews(product.id).catch(() => []);
+  }
+  const aggregate = aggregateReviews(reviews);
+
   const galleryImages =
     product.images.length > 0
       ? product.images
@@ -58,7 +68,7 @@ export default async function ProductPage({ params }: Params) {
   return (
     <Container className="py-10">
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
-      <JsonLd data={productJsonLd(product)} />
+      <JsonLd data={productJsonLd(product, aggregate)} />
 
       <Breadcrumbs items={crumbs} />
 
@@ -66,7 +76,19 @@ export default async function ProductPage({ params }: Params) {
         <ProductGallery images={galleryImages} title={product.title} />
 
         <div>
-          <h1 className="text-3xl text-ink md:text-4xl">{product.title}</h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="text-3xl text-ink md:text-4xl">{product.title}</h1>
+            <WishlistButton
+              item={{
+                handle: product.handle,
+                title: product.title,
+                imageUrl: product.featuredImage?.url ?? null,
+                price: product.price,
+                availableForSale: product.availableForSale,
+              }}
+              className="mt-1 shrink-0 border border-cream"
+            />
+          </div>
           {product.vendor ? <p className="mt-2 text-sm text-ink-soft">{product.vendor}</p> : null}
 
           <div className="mt-6">
@@ -82,6 +104,8 @@ export default async function ProductPage({ params }: Params) {
           ) : null}
         </div>
       </div>
+
+      <ReviewsSection productId={product.id} reviews={reviews} />
     </Container>
   );
 }

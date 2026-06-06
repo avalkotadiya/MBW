@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { MiniCart } from "@/components/cart/mini-cart";
+import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
 import { siteConfig } from "@/lib/config/site";
 import { organizationJsonLd } from "@/lib/seo/jsonld";
 import "./globals.css";
@@ -54,18 +55,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col bg-ivory text-ink">
         <JsonLd data={organizationJsonLd()} />
         <CartProvider>
-          <a
-            href="#main"
-            className="sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:rounded-md focus:bg-maroon focus:px-4 focus:py-2 focus:text-ivory"
-          >
-            Skip to content
-          </a>
-          <Header />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <MiniCart />
+          <WishlistProvider>
+            <a
+              href="#main"
+              className="sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:rounded-md focus:bg-maroon focus:px-4 focus:py-2 focus:text-ivory"
+            >
+              Skip to content
+            </a>
+            <Header />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+            <MiniCart />
+          </WishlistProvider>
         </CartProvider>
       </body>
     </html>

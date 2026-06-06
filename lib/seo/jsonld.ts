@@ -21,9 +21,13 @@ export function organizationJsonLd(): Record<string, unknown> {
   };
 }
 
-/** Product schema with AggregateOffer covering the variant price range. */
-export function productJsonLd(product: Product): Record<string, unknown> {
-  return {
+/** Product schema with AggregateOffer covering the variant price range, plus an
+ * optional AggregateRating when reviews exist. */
+export function productJsonLd(
+  product: Product,
+  aggregate?: { count: number; average: number } | null,
+): Record<string, unknown> {
+  const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.title,
@@ -42,6 +46,16 @@ export function productJsonLd(product: Product): Record<string, unknown> {
       url: `${siteConfig.url}/products/${product.handle}`,
     },
   };
+
+  if (aggregate && aggregate.count > 0) {
+    data.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: aggregate.average,
+      reviewCount: aggregate.count,
+    };
+  }
+
+  return data;
 }
 
 export function collectionJsonLd(collection: Collection): Record<string, unknown> {
