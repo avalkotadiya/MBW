@@ -9,8 +9,8 @@ handcrafted brass & panchdhatu spiritual décor from Jamnagar, Gujarat.
 - **Checkout:** Shopify-hosted (Path A) with Razorpay configured inside Shopify
 - **Hosting:** Vercel
 
-> Build status: **Phase 6 — admin tools (no AI).** Final hardening next (Phase 7).
-> See [Roadmap](#roadmap) and [`docs/decisions.md`](docs/decisions.md).
+> Build status: **All phases shipped (Phase 7 — hardening complete).** See the
+> [deployment runbook](docs/runbook.md), [Roadmap](#roadmap), and [`docs/decisions.md`](docs/decisions.md).
 
 ## Prerequisites
 
@@ -165,6 +165,20 @@ Admin — it complements it via the Admin API). Set `ADMIN_ACCESS_PASSWORD`, the
 Admin writes use the Shopify Admin API (`SHOPIFY_ADMIN_API_ACCESS_TOKEN`, scopes
 `read_products, write_products`). **This project uses no AI services.**
 
+## Security, performance & analytics
+
+- Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
+  `Permissions-Policy`) are set in [next.config.mjs](next.config.mjs); a strict CSP is a
+  recommended follow-up.
+- Error boundaries: [app/error.tsx](app/error.tsx) and [app/global-error.tsx](app/global-error.tsx);
+  mini-cart and mobile nav close on `Escape` and lock body scroll.
+- Preconnect to the Shopify CDN, `next/image`, `next/font`, and route-level ISR keep the
+  storefront fast — run Lighthouse on a Vercel preview to confirm ≥90 mobile.
+- Optional analytics ([components/analytics.tsx](components/analytics.tsx)): set
+  `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` or `NEXT_PUBLIC_GA_ID`.
+
+See the **[deployment runbook](docs/runbook.md)** for the full setup + verification checklist.
+
 ## Deployment (Vercel)
 
 1. Import the repo into Vercel (framework auto-detected as Next.js at the root).
@@ -189,4 +203,4 @@ git-ignored; host the final product video on a CDN for production.
 - **Phase 4 — Accounts** ✅ — customer auth, wishlist (metafield + guest), reviews (Shopify metaobjects)
 - **Phase 5 — Content** ✅ — festival landing pages, Instagram feed, blog with schema
 - **Phase 6 — Internal tools** ✅ — admin product-management dashboard + CSV → Admin importer (no AI)
-- **Phase 7 — Hardening** — performance, a11y, analytics, runbook
+- **Phase 7 — Hardening** ✅ — security headers, a11y, error boundaries, analytics, runbook

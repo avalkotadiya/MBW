@@ -2,6 +2,19 @@
 
 A lightweight log of the choices that shape this project. Newest first.
 
+## ADR-0012 — Hardening: security headers, error boundaries, pluggable analytics
+
+**Status:** accepted (Phase 7)
+
+Baseline security headers are set in `next.config.mjs` (`X-Content-Type-Options`,
+`Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`). A strict Content-Security-Policy
+is **deferred** as a follow-up — it must account for the Shopify checkout redirect, inline
+JSON-LD, and any analytics script. Error boundaries (`app/error.tsx`, `app/global-error.tsx`)
+plus Escape/scroll-lock on the mini-cart and mobile nav cover resilience and accessibility.
+Analytics is pluggable and privacy-first (Plausible preferred, GA4 fallback) and renders
+nothing until configured. Performance relies on `next/image`, `next/font`, CDN preconnect, and
+route-level ISR; Lighthouse should be confirmed on a Vercel preview. No AI is used anywhere.
+
 ## ADR-0011 — No AI; custom admin product-management dashboard
 
 **Status:** accepted (Phase 6)
