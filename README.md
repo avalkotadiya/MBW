@@ -9,7 +9,7 @@ handcrafted brass & panchdhatu spiritual décor from Jamnagar, Gujarat.
 - **Checkout:** Shopify-hosted (Path A) with Razorpay configured inside Shopify
 - **Hosting:** Vercel
 
-> Build status: **Phase 0 — scaffold.** Catalog, cart, and checkout arrive in later
+> Build status: **Phase 1 — catalog.** Cart, search, and checkout arrive in later
 > phases. See [Roadmap](#roadmap) and [`docs/decisions.md`](docs/decisions.md).
 
 ## Prerequisites
@@ -37,12 +37,13 @@ Phase 1 onward (Shopify). Never commit `.env.local`.
 | `npm run start`      | Serve the production build               |
 | `npm run lint`       | ESLint (flat config, `next` + Prettier)  |
 | `npm run typecheck`  | `tsc --noEmit` (strict)                  |
+| `npm run codegen`    | Generate Shopify Storefront types        |
 | `npm run test`       | Vitest (unit)                            |
 | `npm run format`     | Prettier write                           |
 
 ## Project structure
 
-```
+```text
 app/                  # App Router routes, layout, sitemap/robots
 components/
   ui/                 # primitives (Button, Container)
@@ -77,6 +78,17 @@ drama. Tokens live in [`app/globals.css`](app/globals.css) (`@theme`) and map to
 Tailwind utilities (`bg-ivory`, `text-brass`, `font-display`, …). Display font:
 Fraunces; body: Inter (via `next/font`).
 
+## Shopify data layer
+
+All Storefront access goes through one lazy, typed client in
+[`lib/shopify/`](lib/shopify/). GraphQL operations are co-located `#graphql`
+fragments/queries; run `npm run codegen` (after editing them) to regenerate
+`types/storefront.*.d.ts` from Shopify's public schema proxy — **no credentials
+needed for codegen**. Responses are mapped into clean domain types
+([`types/catalog.ts`](types/catalog.ts)) so the UI never touches raw API shapes.
+Catalog pages use route-level ISR (`export const revalidate`) and degrade
+gracefully before the store is connected.
+
 ## Deployment (Vercel)
 
 1. Import the repo into Vercel (framework auto-detected as Next.js at the root).
@@ -94,8 +106,8 @@ git-ignored; host the final product video on a CDN for production.
 
 ## Roadmap
 
-- **Phase 0 — Scaffold** ✅ (this) — tooling, design tokens, base layout, CI
-- **Phase 1 — Catalog** — typed Storefront client, home/collection/PDP, SEO + JSON-LD, sitemap
+- **Phase 0 — Scaffold** ✅ — tooling, design tokens, base layout, CI
+- **Phase 1 — Catalog** ✅ — typed Storefront client + codegen, home/collection/PDP, SEO + JSON-LD, sitemap
 - **Phase 2 — Cart & search** — Storefront cart, offers, search, WhatsApp inquiry
 - **Phase 3 — Checkout** — Path A handoff + discount reconciliation, revalidation webhook
 - **Phase 4 — Accounts** — customer auth, wishlist, reviews (Shopify metaobjects)
