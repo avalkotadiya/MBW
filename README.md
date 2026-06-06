@@ -9,7 +9,7 @@ handcrafted brass & panchdhatu spiritual décor from Jamnagar, Gujarat.
 - **Checkout:** Shopify-hosted (Path A) with Razorpay configured inside Shopify
 - **Hosting:** Vercel
 
-> Build status: **Phase 3 — checkout (Path A).** Accounts & engagement next (Phase 4).
+> Build status: **Phase 4 — accounts, wishlist & reviews.** Content & growth next (Phase 5).
 > See [Roadmap](#roadmap) and [`docs/decisions.md`](docs/decisions.md).
 
 ## Prerequisites
@@ -118,6 +118,27 @@ products/collections/orders. Configure these topics in Shopify Admin → Setting
 (or via the Admin API): `products/update`, `products/delete`, `collections/update`,
 `orders/create`, all pointing at `<site>/api/webhooks/shopify`.
 
+## Accounts, wishlist & reviews
+
+- **Auth** uses the classic Storefront customer flow (email/password → token cookie). If your
+  store uses Shopify's *new customer accounts*, login/register need the Customer Account API
+  (OAuth) instead — it can be swapped behind the same session/actions seam. Pages: `/account`,
+  `/account/login`, `/account/register`.
+- **Wishlist** is localStorage for guests and syncs to a customer metafield (`mbw.wishlist`)
+  when logged in (merged on login). The guest path needs no setup.
+- **Reviews** are `product_review` metaobjects — read via the Storefront API, submitted via the
+  Admin API; the PDP renders them with `AggregateRating` JSON-LD.
+
+**Shopify setup required (your side):**
+
+1. A custom-app **Admin API token** (`SHOPIFY_ADMIN_API_ACCESS_TOKEN`) with scopes
+   `read_customers, write_customers, read_metaobjects, write_metaobjects`.
+2. A **metaobject definition** `product_review` with fields `rating` (integer),
+   `author` (single-line text), `body` (multi-line text), `product` (product reference).
+   Enable the **Publishable** capability for built-in review moderation.
+3. **Classic customer accounts** enabled (Settings → Customer accounts) for the current
+   login flow.
+
 ## Deployment (Vercel)
 
 1. Import the repo into Vercel (framework auto-detected as Next.js at the root).
@@ -139,7 +160,7 @@ git-ignored; host the final product video on a CDN for production.
 - **Phase 1 — Catalog** ✅ — typed Storefront client + codegen, home/collection/PDP, SEO + JSON-LD, sitemap
 - **Phase 2 — Cart & search** ✅ — Storefront cart + mini-cart, prepaid offers, search, WhatsApp inquiry
 - **Phase 3 — Checkout** ✅ — Path A handoff + discount reconciliation, revalidation webhook
-- **Phase 4 — Accounts** — customer auth, wishlist, reviews (Shopify metaobjects)
+- **Phase 4 — Accounts** ✅ — customer auth, wishlist (metafield + guest), reviews (Shopify metaobjects)
 - **Phase 5 — Content** — festival landing pages, Instagram, blog
 - **Phase 6 — Internal tools** — AI description generator, CSV → Admin importer
 - **Phase 7 — Hardening** — performance, a11y, analytics, runbook

@@ -2,6 +2,27 @@
 
 A lightweight log of the choices that shape this project. Newest first.
 
+## ADR-0009 — Accounts (classic Storefront), wishlist (metafield + guest), reviews (metaobjects)
+
+**Status:** accepted (Phase 4)
+
+Customer auth uses the **classic Storefront customer token** flow (email/password →
+`customerAccessToken` in an httpOnly cookie). This works for stores on classic customer
+accounts; stores using Shopify's *new customer accounts* need the Customer Account API (OAuth)
+flow, to be added behind the same `lib/auth` session/actions seam if required. Auth input is
+Zod-validated.
+
+Wishlist is **localStorage-first** (works for guests) and, when logged in, syncs to a customer
+metafield (`mbw.wishlist`, JSON) via the Admin API; the two merge on login. Reviews are stored
+as `product_review` **metaobjects** — reads via the Storefront API (filtered by product),
+writes via the Admin API (`metaobjectCreate`). The definition's *publishable* capability gives
+free moderation. Review submission and guest wishlist work **without login**, so neither
+hard-depends on the auth mode.
+
+Reads use the typed Storefront client + codegen; the few Admin writes are hand-typed through a
+minimal `adminFetch` (`lib/shopify/admin.ts`), needing `SHOPIFY_ADMIN_API_ACCESS_TOKEN` with
+customer + metaobject read/write scopes.
+
 ## ADR-0008 — Checkout (Path A), discount reconciliation, and revalidation webhook
 
 **Status:** accepted (Phase 3)
