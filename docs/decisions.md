@@ -2,6 +2,23 @@
 
 A lightweight log of the choices that shape this project. Newest first.
 
+## ADR-0008 — Checkout (Path A), discount reconciliation, and revalidation webhook
+
+**Status:** accepted (Phase 3)
+
+Checkout hands off to Shopify's hosted checkout through the `PaymentProvider` abstraction
+(`lib/payments` → `checkoutAction` redirects to `cart.checkoutUrl`). Discounts are reconciled
+by applying real Shopify discount codes to the cart (`cartDiscountCodesUpdate`); the cart then
+shows Shopify's authoritative totals, guaranteeing parity with checkout. The prepaid/COD
+incentive stays as cart messaging and is enforced by a Shopify automatic discount / Function
+based on the payment method chosen at checkout (configured in Shopify Admin).
+
+There is **no custom thank-you page** — on Path A the post-purchase page is Shopify-hosted.
+A single HMAC-verified webhook (`/api/webhooks/shopify`, `SHOPIFY_WEBHOOK_SECRET`) drives
+on-demand `revalidatePath` for product/collection/order events so the catalog stays fresh
+between ISR windows. Path B (custom Razorpay → Admin order creation) remains possible behind
+the same `PaymentProvider` seam if a bespoke checkout ever becomes a hard requirement.
+
 ## ADR-0007 — Cart: Storefront Cart API via server actions + client-hydrated provider
 
 **Status:** accepted (Phase 2)

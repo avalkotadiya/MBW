@@ -9,7 +9,7 @@ handcrafted brass & panchdhatu spiritual décor from Jamnagar, Gujarat.
 - **Checkout:** Shopify-hosted (Path A) with Razorpay configured inside Shopify
 - **Hosting:** Vercel
 
-> Build status: **Phase 2 — cart & search.** Checkout arrives in Phase 3.
+> Build status: **Phase 3 — checkout (Path A).** Accounts & engagement next (Phase 4).
 > See [Roadmap](#roadmap) and [`docs/decisions.md`](docs/decisions.md).
 
 ## Prerequisites
@@ -102,6 +102,22 @@ behind a [`SearchProvider`](lib/search/) interface so Algolia/Meilisearch can dr
 WhatsApp inquiry deep links are built in [`lib/whatsapp.ts`](lib/whatsapp.ts) (needs
 `NEXT_PUBLIC_WHATSAPP_PHONE`).
 
+## Checkout & revalidation
+
+Checkout uses **Path A** (Shopify-hosted): [`checkoutAction`](lib/cart/actions.ts) routes
+through the [`PaymentProvider`](lib/payments/) abstraction and redirects to the cart's
+`checkoutUrl`. Discounts are reconciled by applying **real Shopify discount codes** to the
+cart, so the cart shows Shopify's authoritative totals (guaranteed to match checkout). The
+prepaid/COD incentive stays as cart messaging and is enforced by a Shopify automatic discount
+/ Function based on the payment method chosen at checkout. There is no custom thank-you page —
+on Path A the post-purchase page is Shopify-hosted.
+
+A single webhook receiver, [`/api/webhooks/shopify`](app/api/webhooks/shopify/route.ts),
+verifies the HMAC with `SHOPIFY_WEBHOOK_SECRET` and triggers on-demand `revalidatePath` for
+products/collections/orders. Configure these topics in Shopify Admin → Settings → Notifications
+(or via the Admin API): `products/update`, `products/delete`, `collections/update`,
+`orders/create`, all pointing at `<site>/api/webhooks/shopify`.
+
 ## Deployment (Vercel)
 
 1. Import the repo into Vercel (framework auto-detected as Next.js at the root).
@@ -122,7 +138,7 @@ git-ignored; host the final product video on a CDN for production.
 - **Phase 0 — Scaffold** ✅ — tooling, design tokens, base layout, CI
 - **Phase 1 — Catalog** ✅ — typed Storefront client + codegen, home/collection/PDP, SEO + JSON-LD, sitemap
 - **Phase 2 — Cart & search** ✅ — Storefront cart + mini-cart, prepaid offers, search, WhatsApp inquiry
-- **Phase 3 — Checkout** — Path A handoff + discount reconciliation, revalidation webhook
+- **Phase 3 — Checkout** ✅ — Path A handoff + discount reconciliation, revalidation webhook
 - **Phase 4 — Accounts** — customer auth, wishlist, reviews (Shopify metaobjects)
 - **Phase 5 — Content** — festival landing pages, Instagram, blog
 - **Phase 6 — Internal tools** — AI description generator, CSV → Admin importer
