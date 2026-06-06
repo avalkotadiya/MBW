@@ -1,4 +1,6 @@
 import type {
+  ArticleCardFragment,
+  ArticleDetailFragment,
   CartFragment,
   CustomerDetailFragment,
   GetCollectionProductsQuery,
@@ -7,6 +9,7 @@ import type {
   ProductDetailFragment,
 } from "@/types/storefront.generated";
 import type { Customer } from "@/types/customer";
+import type { Article, ArticleSummary } from "@/types/blog";
 import type {
   CatalogImage,
   Collection,
@@ -182,5 +185,25 @@ export function mapCustomer(node: CustomerDetailFragment): Customer {
       fulfillmentStatus: String(order.fulfillmentStatus),
       total: { amount: String(order.totalPrice.amount), currencyCode: order.totalPrice.currencyCode },
     })),
+  };
+}
+
+export function mapArticleSummary(node: ArticleCardFragment): ArticleSummary {
+  return {
+    id: node.id,
+    handle: node.handle,
+    title: node.title,
+    excerpt: node.excerpt ?? "",
+    publishedAt: String(node.publishedAt),
+    image: mapImage(node.image),
+    author: node.authorV2?.name ?? null,
+  };
+}
+
+export function mapArticle(node: ArticleDetailFragment): Article {
+  return {
+    ...mapArticleSummary(node),
+    contentHtml: String(node.contentHtml),
+    seo: { title: node.seo?.title ?? null, description: node.seo?.description ?? null },
   };
 }

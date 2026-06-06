@@ -3,6 +3,16 @@
 /* eslint-disable */
 import type * as StorefrontTypes from './storefront.types.js';
 
+export type ArticleCardFragment = (
+  Pick<StorefrontTypes.Article, 'id' | 'handle' | 'title' | 'excerpt' | 'publishedAt'>
+  & { image?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Image, 'url' | 'altText' | 'width' | 'height'>>, authorV2?: StorefrontTypes.Maybe<Pick<StorefrontTypes.ArticleAuthor, 'name'>> }
+);
+
+export type ArticleDetailFragment = (
+  Pick<StorefrontTypes.Article, 'id' | 'handle' | 'title' | 'excerpt' | 'contentHtml' | 'publishedAt'>
+  & { image?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Image, 'url' | 'altText' | 'width' | 'height'>>, authorV2?: StorefrontTypes.Maybe<Pick<StorefrontTypes.ArticleAuthor, 'name'>>, seo?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Seo, 'title' | 'description'>> }
+);
+
 export type CartFragment = (
   Pick<StorefrontTypes.Cart, 'id' | 'checkoutUrl' | 'totalQuantity'>
   & { discountCodes: Array<Pick<StorefrontTypes.CartDiscountCode, 'applicable' | 'code'>>, cost: { subtotalAmount: Pick<StorefrontTypes.MoneyV2, 'amount' | 'currencyCode'>, totalAmount: Pick<StorefrontTypes.MoneyV2, 'amount' | 'currencyCode'>, totalTaxAmount?: StorefrontTypes.Maybe<Pick<StorefrontTypes.MoneyV2, 'amount' | 'currencyCode'>> }, lines: { nodes: Array<(
@@ -227,6 +237,27 @@ export type CustomerAccessTokenDeleteMutation = { customerAccessTokenDelete?: St
     & { userErrors: Array<Pick<StorefrontTypes.UserError, 'field' | 'message'>> }
   )> };
 
+export type GetArticlesQueryVariables = StorefrontTypes.Exact<{
+  first: StorefrontTypes.Scalars['Int']['input'];
+}>;
+
+
+export type GetArticlesQuery = { articles: { nodes: Array<(
+      Pick<StorefrontTypes.Article, 'id' | 'handle' | 'title' | 'excerpt' | 'publishedAt'>
+      & { image?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Image, 'url' | 'altText' | 'width' | 'height'>>, authorV2?: StorefrontTypes.Maybe<Pick<StorefrontTypes.ArticleAuthor, 'name'>> }
+    )> } };
+
+export type GetArticleQueryVariables = StorefrontTypes.Exact<{
+  blogHandle: StorefrontTypes.Scalars['String']['input'];
+  handle: StorefrontTypes.Scalars['String']['input'];
+}>;
+
+
+export type GetArticleQuery = { blog?: StorefrontTypes.Maybe<{ articleByHandle?: StorefrontTypes.Maybe<(
+      Pick<StorefrontTypes.Article, 'id' | 'handle' | 'title' | 'excerpt' | 'contentHtml' | 'publishedAt'>
+      & { image?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Image, 'url' | 'altText' | 'width' | 'height'>>, authorV2?: StorefrontTypes.Maybe<Pick<StorefrontTypes.ArticleAuthor, 'name'>>, seo?: StorefrontTypes.Maybe<Pick<StorefrontTypes.Seo, 'title' | 'description'>> }
+    )> }> };
+
 export type GetCartQueryVariables = StorefrontTypes.Exact<{
   cartId: StorefrontTypes.Scalars['ID']['input'];
 }>;
@@ -353,6 +384,8 @@ export type SearchProductsQuery = { products: { nodes: Array<(
     )> } };
 
 interface GeneratedQueryTypes {
+  "#graphql\n  query GetArticles($first: Int!) {\n    articles(first: $first, sortKey: PUBLISHED_AT, reverse: true) {\n      nodes {\n        ...ArticleCard\n      }\n    }\n  }\n": {return: GetArticlesQuery, variables: GetArticlesQueryVariables},
+  "#graphql\n  query GetArticle($blogHandle: String!, $handle: String!) {\n    blog(handle: $blogHandle) {\n      articleByHandle(handle: $handle) {\n        ...ArticleDetail\n      }\n    }\n  }\n": {return: GetArticleQuery, variables: GetArticleQueryVariables},
   "#graphql\n  query GetCart($cartId: ID!) {\n    cart(id: $cartId) {\n      ...Cart\n    }\n  }\n": {return: GetCartQuery, variables: GetCartQueryVariables},
   "#graphql\n  query GetCollections($first: Int!) {\n    collections(first: $first, sortKey: TITLE) {\n      nodes {\n        id\n        handle\n        title\n        description\n        image {\n          url\n          altText\n          width\n          height\n        }\n      }\n    }\n  }\n": {return: GetCollectionsQuery, variables: GetCollectionsQueryVariables},
   "#graphql\n  query GetCollectionProducts($handle: String!, $first: Int!) {\n    collection(handle: $handle) {\n      id\n      handle\n      title\n      description\n      descriptionHtml\n      image {\n        url\n        altText\n        width\n        height\n      }\n      seo {\n        title\n        description\n      }\n      products(first: $first) {\n        nodes {\n          ...ProductCard\n        }\n      }\n    }\n  }\n": {return: GetCollectionProductsQuery, variables: GetCollectionProductsQueryVariables},

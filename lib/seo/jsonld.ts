@@ -1,6 +1,8 @@
 import { siteConfig } from "@/lib/config/site";
 import type { BreadcrumbItem } from "@/types";
 import type { Collection, Product } from "@/types/catalog";
+import type { Festival } from "@/types/festival";
+import type { Article } from "@/types/blog";
 
 /** Organization schema for the site-wide JSON-LD in the root layout. */
 export function organizationJsonLd(): Record<string, unknown> {
@@ -68,6 +70,16 @@ export function collectionJsonLd(collection: Collection): Record<string, unknown
   };
 }
 
+export function festivalJsonLd(festival: Festival): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: festival.seoTitle ?? `${festival.name} Collection`,
+    description: festival.seoDescription ?? festival.intro,
+    url: `${siteConfig.url}/festivals/${festival.handle}`,
+  };
+}
+
 export function breadcrumbJsonLd(items: BreadcrumbItem[]): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
@@ -78,5 +90,25 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[]): Record<string, unknow
       name: item.label,
       item: `${siteConfig.url}${item.href}`,
     })),
+  };
+}
+
+export function articleJsonLd(article: Article): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.excerpt,
+    image: article.image ? [article.image.url] : undefined,
+    datePublished: article.publishedAt,
+    author: article.author
+      ? { "@type": "Person", name: article.author }
+      : { "@type": "Organization", name: siteConfig.name },
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      logo: { "@type": "ImageObject", url: `${siteConfig.url}/logo.png` },
+    },
+    mainEntityOfPage: `${siteConfig.url}/blog/${article.handle}`,
   };
 }

@@ -18,6 +18,7 @@ const nav: NavItem[] = [
     ],
   },
   { label: "Collections", href: "/collections" },
+  { label: "Festivals", href: "/festivals" },
   { label: "Our Craft", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
