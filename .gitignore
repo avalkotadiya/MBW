@@ -1,0 +1,48 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production builds
+/build
+
+# misc
+.DS_Store
+Thumbs.db
+*.pem
+
+# debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env files (NEVER commit real secrets — only .env.example is tracked)
+.env
+.env.local
+.env.*.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+
+# testing
+/coverage
+
+# editors
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# large media — host on Shopify CDN / Cloudinary for production
+*.mp4
+*.mov
+
+# nested script workspaces install their own deps
+/scripts/**/node_modules
