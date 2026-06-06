@@ -16,6 +16,8 @@ const eslintConfig = [
       "scripts/**",
       "assets/**",
       "next-env.d.ts",
+      "types/storefront.types.d.ts",
+      "types/storefront.generated.d.ts",
     ],
   },
 ];

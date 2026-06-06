@@ -37,3 +37,14 @@ export function requireServerEnv(key: string): string {
   }
   return value;
 }
+
+/**
+ * Whether Shopify Storefront credentials are present. Lets catalog pages skip
+ * fetches and degrade gracefully (e.g. before the store is connected) so builds
+ * stay green without credentials.
+ */
+export function isShopifyConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN && process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN,
+  );
+}

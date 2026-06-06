@@ -12,13 +12,16 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "codegen": "graphql-codegen",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@shopify/storefront-api-client": "^1.0.10",
     "clsx": "^2.1.1",
+    "graphql": "^16.14.1",
     "next": "^15.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -27,6 +30,8 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.1.0",
+    "@graphql-codegen/cli": "^7.1.2",
+    "@shopify/api-codegen-preset": "^2.0.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",

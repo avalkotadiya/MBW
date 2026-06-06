@@ -4,5 +4,7 @@ coverage
 public
 assets
 package-lock.json
+types/storefront.types.d.ts
+types/storefront.generated.d.ts
 *.mp4
 *.mov

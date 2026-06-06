@@ -1,60 +1,49 @@
+import { createStorefrontApiClient } from "@shopify/storefront-api-client";
 import { SHOPIFY_STOREFRONT_API_VERSION } from "@/lib/shopify/constants";
 import { requireServerEnv } from "@/lib/utils/env";
 
-type ShopifyFetchParams<TVariables> = {
-  query: string;
-  variables?: TVariables;
-  /** Standard fetch cache mode. Phase 1 layers in `next: { tags, revalidate }` for ISR. */
-  cache?: RequestCache;
-};
+type StorefrontClient = ReturnType<typeof createStorefrontApiClient>;
 
-type GraphQLResponse<TData> = {
-  data?: TData;
-  errors?: { message: string }[];
-};
+let cachedClient: StorefrontClient | null = null;
 
-/**
- * The single typed entry point to the Shopify Storefront API. All Storefront
- * access goes through here. Credentials are read lazily (request time) so the
- * app builds and boots without them in Phase 0; Phase 1 adds generated types
- * and co-located GraphQL operations on top of this primitive.
- */
-export async function shopifyFetch<TData, TVariables = Record<string, unknown>>({
-  query,
-  variables,
-  cache = "force-cache",
-}: ShopifyFetchParams<TVariables>): Promise<TData> {
+function getClient(): StorefrontClient {
+  if (cachedClient) return cachedClient;
+
   const domain = requireServerEnv("NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN");
-  const token = requireServerEnv("SHOPIFY_STOREFRONT_ACCESS_TOKEN");
-  const endpoint = `https://${domain}/api/${SHOPIFY_STOREFRONT_API_VERSION}/graphql.json`;
+  const privateAccessToken = requireServerEnv("SHOPIFY_STOREFRONT_ACCESS_TOKEN");
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Shopify-Storefront-Access-Token": token,
-    },
-    body: JSON.stringify({ query, variables }),
-    cache,
+  cachedClient = createStorefrontApiClient({
+    storeDomain: domain.startsWith("http") ? domain : `https://${domain}`,
+    apiVersion: SHOPIFY_STOREFRONT_API_VERSION,
+    privateAccessToken,
+    retries: 1,
   });
 
-  if (!response.ok) {
+  return cachedClient;
+}
+
+/**
+ * Single typed entry point to the Storefront API. Pass the codegen-generated
+ * operation type as `TData`. Operation strings concatenate their fragment(s) at
+ * the call site so the server always receives a complete GraphQL document.
+ *
+ * Credentials are read lazily so the app builds without them; ISR caching is
+ * handled at the route level (`export const revalidate`).
+ */
+export async function storefront<TData>(
+  operation: string,
+  variables?: Record<string, unknown>,
+): Promise<TData> {
+  const { data, errors } = await getClient().request<TData>(operation, { variables });
+
+  if (errors) {
     throw new Error(
-      `Shopify Storefront API request failed: ${response.status} ${response.statusText}`,
+      `Storefront API error: ${errors.message ?? JSON.stringify(errors.graphQLErrors ?? errors)}`,
     );
   }
-
-  const json = (await response.json()) as GraphQLResponse<TData>;
-
-  if (json.errors && json.errors.length > 0) {
-    throw new Error(
-      `Shopify Storefront API returned errors: ${json.errors.map((e) => e.message).join("; ")}`,
-    );
+  if (!data) {
+    throw new Error("Storefront API returned no data.");
   }
 
-  if (!json.data) {
-    throw new Error("Shopify Storefront API returned no data.");
-  }
-
-  return json.data;
+  return data;
 }
