@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { FeaturedProducts } from "@/components/sections/featured-products";
+import { InstagramFeed } from "@/components/instagram/instagram-feed";
 
 const trustPoints: ReadonlyArray<readonly [string, string]> = [
   ["Handmade in Jamnagar", "Traditional brass & panchdhatu craft"],
@@ -66,6 +67,9 @@ export default function HomePage() {
 
       {/* Featured products (degrades gracefully until the store is connected) */}
       <FeaturedProducts />
+
+      {/* Instagram feed (renders only when posts are configured) */}
+      <InstagramFeed />
 
       {/* Craft story band */}
       <section className="bg-ink text-ivory">
